@@ -9,10 +9,10 @@
 <title>VERBUM</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="fonts/fonts.css?v=4">
-<link rel="stylesheet" href="styles.css?v=4">
-<script src="api.js?v=4" defer></script>
-<script src="app.js?v=4" defer></script>
+<link rel="stylesheet" href="fonts/fonts.css?v=5">
+<link rel="stylesheet" href="styles.css?v=5">
+<script src="api.js?v=5" defer></script>
+<script src="app.js?v=5" defer></script>
 </head>
 <body>
 <div class="stage" id="stage">
@@ -23,8 +23,11 @@
   <div class="vignette" aria-hidden="true"></div>
 
   <header class="masthead translucent">
-    <p class="wordmark">Verbum</p>
-    <p class="weather-note" id="weatherNote" aria-hidden="true"></p>
+    <div class="masthead-row masthead-row--theme">
+      <p class="wordmark">Verbum</p>
+      <p class="weather-note" id="weatherNote" aria-hidden="true">Theme</p>
+    </div>
+    <div class="masthead-row masthead-row--lang">
     <label class="lang-wrap">
       <span class="sr-only">Language</span>
       <select id="langSelect" aria-label="Language">
@@ -36,6 +39,7 @@
         <option value="syc" lang="syc" disabled>ܣܘܪܝܝܐ</option>
       </select>
     </label>
+    </div>
   </header>
 
   <main class="layout" id="layout">
@@ -60,8 +64,6 @@
       </div>
       <p class="status" id="status" role="status"></p>
     </article>
-  </main>
-
   <figure class="attribution" id="attribution" hidden>
     <figcaption>
       <span class="attribution-title" id="artTitle"></span>
@@ -69,6 +71,8 @@
       <span class="attribution-source" id="artSource"></span>
     </figcaption>
   </figure>
+  </main>
+
 
   <div class="era-bar translucent" id="eraBar">
     <label class="era-label" for="eraRange">Era</label>

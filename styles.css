@@ -314,3 +314,29 @@ body[data-weather="clear"][data-period="day"]{--scrim-opacity:.30}
 
 /* masthead must stay dark/readable: beat the later .translucent rule */
 .masthead.translucent{background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 45%),rgba(7,9,15,.88)}
+
+/* ---- v5 mobile layout: two fully-visible masthead rows ---- */
+.masthead{flex-direction:column;align-items:stretch;gap:8px;overflow:visible}
+.masthead-row{display:flex;align-items:center;gap:12px;min-width:0;width:100%}
+.masthead-row--theme{justify-content:space-between}
+.masthead-row--lang{justify-content:flex-end}
+.masthead .weather-note{margin-inline-start:0;flex:1 1 auto;min-width:0;
+  white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.masthead .lang-wrap{flex:0 1 auto}
+.layout{flex-direction:column;gap:12px}
+.card{min-height:0;flex:0 1 auto}
+.attribution{position:relative;z-index:3;flex:none;right:auto;bottom:auto;
+  width:min(520px,100%);max-width:100%;margin:0 auto;text-align:center;
+  padding:8px 14px;border-radius:14px;background:rgba(7,9,15,.55);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+@media (max-width:640px){
+  .masthead{top:calc(env(safe-area-inset-top,0px) + 20px);padding:12px 14px}
+  .masthead .weather-note{display:block;font-size:14px;max-width:none;text-align:end}
+  .masthead-row--lang .lang-wrap{width:100%}
+  .masthead-row--lang select{width:100%}
+  .layout{padding-top:calc(env(safe-area-inset-top,0px) + 176px)}
+  .attribution{bottom:auto;max-width:100%;font-size:.92rem}
+}
+@media (max-width:400px){
+  .masthead .weather-note{display:block}
+}

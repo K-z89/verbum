@@ -3,19 +3,19 @@
    App shell + fonts: precached. Local bible/ + artworks/: cache-first.
    Live APIs: network-first (fresh books/images), images cache-first,
    so seen material keeps working offline. */
-var VERSION = 'verbum-v4';
+var VERSION = 'verbum-v5';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
 var SHELL = [
   './',
   'index.html',
-  'styles.css?v=4',
-  'api.js?v=4',
-  'app.js?v=4',
+  'styles.css?v=5',
+  'api.js?v=5',
+  'app.js?v=5',
   'manifest.webmanifest',
   'icon.svg',
-  'fonts/fonts.css?v=4',
+  'fonts/fonts.css?v=5',
   'fonts/cormorant-garamond-400-italic-latin-ext.woff2',
   'fonts/cormorant-garamond-400-italic-latin.woff2',
   'fonts/cormorant-garamond-400-latin-ext.woff2',

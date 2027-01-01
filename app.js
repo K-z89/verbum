@@ -742,6 +742,7 @@
   function applyTheme() {
     if (!window.VerbumAPI) return;
     document.body.dataset.period = VerbumAPI.periodForHour(new Date().getHours());
+    if (els.weatherNote) els.weatherNote.textContent = document.body.dataset.period;
     VerbumAPI.fetchWeatherTheme().then(function (t) {
       document.body.dataset.period = t.period;
       document.body.dataset.weather = t.weather;
@@ -837,7 +838,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      navigator.serviceWorker.register('sw.js?v=4').catch(function () { /* offline is a bonus */ });
+      navigator.serviceWorker.register('sw.js?v=5').catch(function () { /* offline is a bonus */ });
     }
   }
   function toggleFullscreen() {
