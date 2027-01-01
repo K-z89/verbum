@@ -35,9 +35,8 @@
   var els = {
     layout: $('layout'), card: $('card'), verse: $('verse'), verseText: $('verseText'),
     reference: $('reference'), status: $('status'), select: $('langSelect'),
-    newBtn: $('newBtn'), newLabel: $('newLabel'), prevBtn: $('prevBtn'), fsBtn: $('fsBtn'),
     attribution: $('attribution'), artTitle: $('artTitle'), artArtist: $('artArtist'),
-    artSource: $('artSource'), speakBtn: $('speakBtn'), libraryBtn: $('libraryBtn'),
+    artSource: $('artSource'),
     library: $('library'), libraryClose: $('libraryClose'), libSource: $('libSource'),
     libCategory: $('libCategory'), libQuery: $('libQuery'), libSearch: $('libSearch'),
     libStatus: $('libStatus'), libList: $('libList'), libPrev: $('libPrev'),
@@ -508,7 +507,6 @@
     document.title = 'VERBUM — ' + book.name + ' ' + (ref.chapter + 1) + ':' + (ref.verse + 1);
     // Deliberately no verse in the URL/storage to restore: every
     // refresh must open on a brand-new random verse and artwork.
-    if(els.prevBtn)els.prevBtn.disabled = state.historyPos <= 0;
   }
   function fadeSwap(fn) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
@@ -576,8 +574,6 @@
       state.lang = code; state.bible = bible;
       lsSet(LS.lang, code);
       els.select.value = code;
-      if(els.newLabel)els.newLabel.textContent = LANGS[code].ui;
-      els.newBtn.setAttribute('lang', code);
       var ref = (keepRef && state.current)
         ? nearestRef(bible, state.current)
         : pickVerse();
@@ -599,7 +595,6 @@
   function stopSpeaking() {
     if (window.speechSynthesis) speechSynthesis.cancel();
     state.speaking = false;
-    if (els.speakBtn) els.speakBtn.classList.remove('is-speaking');
   }
   function speakVerse() {
     if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
@@ -622,7 +617,6 @@
     if (match) utter.voice = match;
     utter.onend = utter.onerror = function () { stopSpeaking(); };
     state.speaking = true;
-    if(els.speakBtn)els.speakBtn.classList.add('is-speaking');
     speechSynthesis.cancel();
     speechSynthesis.speak(utter);
   }
@@ -726,7 +720,6 @@
         els.libCategory.appendChild(opt);
       });
     }
-    if(els.libraryBtn)els.libraryBtn.addEventListener('click', function () { toggleLibrary(); });
     els.libraryClose.addEventListener('click', function () { toggleLibrary(false); });
     els.libSearch.addEventListener('click', function () { loadLibrary(1); });
     els.libQuery.addEventListener('keydown', function (e) {
@@ -794,13 +787,9 @@
     window.addEventListener('pageshow', function (e) {
       if (e.persisted && state.bible && state.bible.total) newVerseAndArtwork();
     });
-    if(els.newBtn)els.newBtn.addEventListener('click', newVerseAndArtwork);
-    if(els.prevBtn)els.prevBtn.addEventListener('click', function () { goHistory(-1); });
     els.select.addEventListener('change', function () {
       switchLanguage(els.select.value, true); // preserve the reference
     });
-    if(els.fsBtn)els.fsBtn.addEventListener('click', toggleFullscreen);
-    if(els.speakBtn)els.speakBtn.addEventListener('click', speakVerse);
     if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
     var eraTimer = null;
     els.eraRange.addEventListener('input', function () {
@@ -838,7 +827,7 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      navigator.serviceWorker.register('sw.js?v=6').catch(function () { /* offline is a bonus */ });
+      navigator.serviceWorker.register('sw.js?v=7').catch(function () { /* offline is a bonus */ });
     }
   }
   function toggleFullscreen() {
