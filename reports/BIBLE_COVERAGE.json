@@ -1,0 +1,74 @@
+{
+ "fa": {
+  "translation": "ترجمه قدیم (Old Persian Version)",
+  "id": "pes_pbs",
+  "license": "Public Domain",
+  "complete": true,
+  "books": 66,
+  "chapters": 1189,
+  "verse_slots": 31091,
+  "nonempty_verses": 31088,
+  "empty_slots": 3,
+  "bytes": 5753193
+ },
+ "en": {
+  "translation": "World English Bible",
+  "id": "ENGWEBP",
+  "license": "Public Domain",
+  "complete": true,
+  "books": 66,
+  "chapters": 1189,
+  "verse_slots": 31103,
+  "nonempty_verses": 31098,
+  "empty_slots": 5,
+  "bytes": 4112864
+ },
+ "hy": {
+  "translation": "1853 Western Armenian New Testament",
+  "id": "ArmWestern",
+  "license": "Public Domain",
+  "complete": false,
+  "books": 27,
+  "chapters": 260,
+  "verse_slots": 7957,
+  "nonempty_verses": 7947,
+  "empty_slots": 10,
+  "bytes": 1570602
+ },
+ "ar": {
+  "translation": "الكتاب المقدس باللغة العربية، فان دايك (Arabic Van Dyck Bible)",
+  "id": "arb_vdv",
+  "license": "Public Domain",
+  "complete": true,
+  "books": 66,
+  "chapters": 1189,
+  "verse_slots": 31104,
+  "nonempty_verses": 31104,
+  "empty_slots": 0,
+  "bytes": 7510202
+ },
+ "tr": {
+  "translation": "Open Basic Turkish New Testament",
+  "id": "tur_obt",
+  "license": "CC BY-SA 4.0",
+  "complete": false,
+  "books": 27,
+  "chapters": 260,
+  "verse_slots": 7956,
+  "nonempty_verses": 7896,
+  "empty_slots": 60,
+  "bytes": 1069948
+ },
+ "syc": {
+  "translation": "Syriac Peshitta New Testament (BFBS 1905)",
+  "id": "Peshitta",
+  "license": "Public Domain",
+  "complete": false,
+  "books": 27,
+  "chapters": 260,
+  "verse_slots": 7957,
+  "nonempty_verses": 7956,
+  "empty_slots": 1,
+  "bytes": 1073856
+ }
+}

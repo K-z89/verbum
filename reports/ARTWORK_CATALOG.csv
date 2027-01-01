@@ -1,0 +1,35 @@
+id,title,artist,date,institution,local_file,width,height,bytes,brightness,safe_region,dominant
+art-001,The Transfiguration,Raphael,from 1516 until 1520,Downloaded from Artist Hideout,artworks/art-001.jpg,1067,1608,247968,dark,center,#4e484b
+art-002,The Calling of Saint Matthew,Caravaggio,1599 or 1600,"The image was transferred from en.wiki, see en:Image:Calling-of-st-matthew.jpg .",artworks/art-002.jpg,1060,1001,128052,dark,bottom,#41352e
+art-003,The Four Horsemen of the Apocalypse,Albrecht Dürer,"c. 1498, printed 1511",Google Arts & Culture — the-four-horsemen-albrecht-d%C3%BCrer/9QEKKqlcvrBCZA,artworks/art-003.jpg,1600,2243,1667945,light,left,#8e8a80
+art-004,Kiss of Judas,Giotto,between 1304 and 1306,Web Gallery of Art : Image ; Wikimedia Commons,artworks/art-004.jpg,1000,980,233277,dark,right,#6d5c44
+art-005,Madonna and Child,Sano di Pietro (Ansano di Pietro di Mencio),ca. 1450,"Metropolitan Museum of Art, New York, NY",artworks/art-005.jpg,1600,2395,950335,dark,center,#83613e
+art-006,Madonna and Child Enthroned,Bernardo Daddi,ca. 1335–39,"Metropolitan Museum of Art, New York, NY",artworks/art-006.jpg,1561,3880,1069646,dark,bottom,#4b3219
+art-007,La Crucifixion (The Crucifixion),Rodolphe Bresdin,19th century,"Metropolitan Museum of Art, New York, NY",artworks/art-007.jpg,1600,2077,944666,light,center,#857967
+art-008,Crucifixion,"German (culture, artist not named by Met)",ca. 1325–50,"Metropolitan Museum of Art, New York, NY",artworks/art-008.jpg,1600,903,274298,dark,center,#6b6b63
+art-009,Annunciation,Niccolò Roccatagliata,early 17th century,"Metropolitan Museum of Art, New York, NY",artworks/art-009.jpg,1600,1120,343394,light,center,#827c77
+art-010,The Annunciation,Sassetta (Stefano di Giovanni),1437–44,"Metropolitan Museum of Art, New York, NY",artworks/art-010.jpg,1600,2540,850966,dark,center,#6b4d2e
+art-011,Virgin and Child,"French (culture, artist not named by Met)",ca. 1340–50,"Metropolitan Museum of Art, New York, NY",artworks/art-011.jpg,1600,2005,284190,light,right,#bab5af
+art-012,Enthroned Virgin and Child,"French (culture, artist not named by Met)",ca. 1260–80,"Metropolitan Museum of Art, New York, NY",artworks/art-012.jpg,1600,1905,153631,dark,left,#716b60
+art-013,Saint Michael,Josef Christ,1732–88,"Metropolitan Museum of Art, New York, NY",artworks/art-013.jpg,1600,2445,825548,light,top,#8f928e
+art-014,"Pietà, set against an arched ruin",Master of the Name of Jesus Christ,1556–72,"Metropolitan Museum of Art, New York, NY",artworks/art-014.jpg,1600,2180,1139688,light,top,#938f89
+art-015,Young Saint John the Baptist,Mino da Fiesole (Mino di Giovanni),ca. 1466,"Metropolitan Museum of Art, New York, NY",artworks/art-015.jpg,1446,1843,246987,dark,left,#676767
+art-016,Saint John the Baptist,"German (culture, artist not named by Met)",15th–16th century,"Metropolitan Museum of Art, New York, NY",artworks/art-016.jpg,1600,2133,290210,light,right,#8d8078
+art-017,"Icon of the Virgin and Child, Hodegetria variant",Byzantine or Crusader,13th century,"Metropolitan Museum of Art, New York, NY",artworks/art-017.jpg,1600,2151,812988,dark,left,#664533
+art-018,Icon with the Deesis,"Byzantine (culture, artist not named by Met)",mid-900s,"Metropolitan Museum of Art, New York, NY",artworks/art-018.jpg,1600,1933,514823,light,center,#b39c81
+art-019,Armenian Manuscript Bifolium,Illuminator Minas (?),15th century,"Metropolitan Museum of Art, New York, NY",artworks/art-019.jpg,1600,1040,411083,light,center,#c3a284
+art-020,Four Gospels in Armenian,"Armenian (culture, artist not named by Met)",1434/35,"Metropolitan Museum of Art, New York, NY",artworks/art-020.jpg,1600,1009,339023,light,right,#a78c72
+art-021,Textile with Saint Francis Receiving the Stigmata,"Italian (culture, artist not named by Met)",late 14th century,"Metropolitan Museum of Art, New York, NY",artworks/art-021.jpg,1600,1833,989170,dark,center,#8f6645
+art-022,Tunic Ornament Showing Christ and the Virgin Flanked by Angels?,,7th–8th century,"Metropolitan Museum of Art, New York, NY",artworks/art-022.jpg,704,573,155997,light,center,#a2a2a2
+art-023,Double Diptych Icon Pendant,"Amhara or Tigrinya peoples (culture, artist not named by Met)",early 18th century,"Metropolitan Museum of Art, New York, NY",artworks/art-023.jpg,1600,1184,198471,light,top,#938781
+art-024,Pendant Icon with St. George and the Virgin and Child Enthroned,Northern or Central Highlands artist,18th century,"Metropolitan Museum of Art, New York, NY",artworks/art-024.jpg,1600,1187,251320,light,top,#988e7f
+art-025,Madonna and Child Enthroned with Saints,Taddeo Gaddi,"ca. 1340, updated ca. 1480","Metropolitan Museum of Art, New York, NY",artworks/art-025.jpg,1600,1200,323382,light,bottom,#9a8977
+art-026,"The Coronation of the Virgin, and Saints",Giovanni di Tano Fei,1394,"Metropolitan Museum of Art, New York, NY",artworks/art-026.jpg,1456,1941,502330,dark,center,#543e29
+art-027,Christ Healing the Blind,El Greco (Domenikos Theotokopoulos),ca. 1570,"Metropolitan Museum of Art, New York, NY",artworks/art-027.jpg,1600,1330,355778,dark,center,#4e483e
+art-028,The Adoration of the Shepherds,El Greco (Domenikos Theotokopoulos),ca. 1605–10,"Metropolitan Museum of Art, New York, NY",artworks/art-028.jpg,1600,2452,507932,dark,right,#272119
+art-029,Coat of Arms of Albrecht Dürer,Albrecht Dürer,1523,"Metropolitan Museum of Art, New York, NY",artworks/art-029.jpg,1600,2181,1160503,light,right,#b6a996
+art-030,Cardinal Albrecht of Brandenburg,Albrecht Dürer,1519,"Metropolitan Museum of Art, New York, NY",artworks/art-030.jpg,1600,2271,907923,light,bottom,#b6ac99
+art-031,Madonna of the chair (Madonna della Seggiola),Raphael Morghen,1793,"Metropolitan Museum of Art, New York, NY",artworks/art-031.jpg,1600,1873,818526,light,center,#988f89
+art-032,Madonna del Cardellino,Raphael Morghen,1814,"Metropolitan Museum of Art, New York, NY",artworks/art-032.jpg,1600,2102,690463,light,top,#afaaa7
+art-033,The Denial of Saint Peter,Caravaggio (Michelangelo Merisi),1610,"Metropolitan Museum of Art, New York, NY",artworks/art-033.jpg,1600,1190,124231,dark,right,#130d05
+art-034,The Holy Family with Saint Elizabeth and the Infant John the Baptist,Polidoro da Caravaggio,1520–25,"Metropolitan Museum of Art, New York, NY",artworks/art-034.jpg,1600,1255,433849,light,top,#ad9577

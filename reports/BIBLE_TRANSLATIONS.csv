@@ -1,0 +1,7 @@
+language,translation,id,license,license_url,source_url,complete_66,books,chapters,nonempty_verses,empty_slots,bytes
+fa,ترجمه قدیم (Old Persian Version),pes_pbs,Public Domain,https://ebible.org/publicdomain.htm,https://bible.helloao.org/api/pes_pbs/complete.simple.json,True,66,1189,31088,3,5753193
+en,World English Bible,ENGWEBP,Public Domain,https://ebible.org/publicdomain.htm,https://bible.helloao.org/api/ENGWEBP/complete.simple.json,True,66,1189,31098,5,4112864
+hy,1853 Western Armenian New Testament,ArmWestern,Public Domain,https://www.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=ArmWestern,https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/ArmWestern.zip,False,27,260,7947,10,1570602
+ar,الكتاب المقدس باللغة العربية، فان دايك (Arabic Van Dyck Bible),arb_vdv,Public Domain,https://ebible.org/publicdomain.htm,https://bible.helloao.org/api/arb_vdv/complete.simple.json,True,66,1189,31104,0,7510202
+tr,Open Basic Turkish New Testament,tur_obt,CC BY-SA 4.0,https://creativecommons.org/licenses/by-sa/4.0/,https://bible.helloao.org/api/tur_obt/complete.simple.json,False,27,260,7896,60,1069948
+syc,Syriac Peshitta New Testament (BFBS 1905),Peshitta,Public Domain,https://www.crosswire.org/sword/copyright/ModInfoCopyright.jsp?modName=Peshitta,https://www.crosswire.org/ftpmirror/pub/sword/packages/rawzip/Peshitta.zip,False,27,260,7956,1,1073856

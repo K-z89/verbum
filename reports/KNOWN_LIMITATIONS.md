@@ -1,0 +1,11 @@
+# Known limitations
+- hy/tr/syc are New Testament only (27 books): no legally redistributable complete OT found for Western Armenian, Turkish (full YTC is CC BY-ND), or Classical Syriac Peshitta. UI language labels do not claim completeness; registry documents this.
+- Syriac is Classical Syriac (syc, Peshitta), not modern Assyrian Neo-Aramaic (aii excluded: CC BY-NC-ND).
+- Armenian is Western Armenian (1853); Eastern Armenian PD module was fragmentary/shifted and excluded.
+- Turkish text is CC BY-SA 4.0: keep attribution + share-alike on redistribution. All other texts public domain.
+- Source-empty verse slots (fa 3, en 5, hy 10, tr 60, syc 1) preserved as "" for numbering integrity; never drawn, never fabricated.
+- Book names for hy/syc fall back to English (source modules carry none).
+- Artwork safe_region/brightness/dominant are computed heuristics, not curatorial annotation. Some Met images are very tall (width capped 1600, height not). art-029 (Dürer coat of arms) is the weakest Christian relevance; replacement candidate.
+- No Coptic-labelled icon obtained (one early Coptic-era textile included).
+- Bible JSON per language is 1–7.5 MB, loaded on demand and cached by the service worker; first load on slow networks will take a moment.
+- Lighthouse, Playwright visual and screen-reader passes not run here; validation is node-based (scripts/validate.js) + local HTTP checks.

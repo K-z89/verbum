@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta name="description" content="VERBUM — a verse of Scripture over a work of art. Persian, English, Armenian, Arabic, Turkish and Syriac.">
+<meta name="theme-color" content="#0b0e14">
+<title>VERBUM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<div class="stage" id="stage">
+  <!-- artwork layers (cross-faded by app.js) -->
+  <div class="art art--a" id="artA" aria-hidden="true"></div>
+  <div class="art art--b" id="artB" aria-hidden="true"></div>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <header class="masthead">
+    <p class="wordmark">Verbum</p>
+    <p class="masthead-note" aria-hidden="true">scripture &middot; art</p>
+  </header>
+
+  <main class="layout" id="layout">
+    <article class="card translucent" id="card" aria-describedby="reference">
+      <p class="card-rule" aria-hidden="true"><span></span></p>
+      <div aria-live="polite" aria-atomic="true">
+        <blockquote class="verse" id="verse" lang="en" dir="ltr">
+          <p id="verseText">Loading&hellip;</p>
+        </blockquote>
+        <p class="reference" id="reference"></p>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </article>
+  </main>
+
+  <figure class="attribution" id="attribution" hidden>
+    <figcaption>
+      <span class="attribution-title" id="artTitle"></span>
+      <span class="attribution-artist" id="artArtist"></span>
+    </figcaption>
+  </figure>
+
+  <nav class="controls translucent" aria-label="Verse controls">
+    <button type="button" class="btn btn--icon" id="prevBtn" aria-label="Previous verse" title="Previous verse (←)" disabled>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button type="button" class="btn btn--new" id="newBtn" title="New verse and artwork (Space)">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="newLabel">New verse</span>
+    </button>
+    <label class="lang-wrap">
+      <span class="sr-only">Language</span>
+      <select id="langSelect" aria-label="Language">
+        <option value="fa" lang="fa" disabled>فارسی</option>
+        <option value="en" lang="en" disabled>English</option>
+        <option value="hy" lang="hy" disabled>Հայերեն</option>
+        <option value="ar" lang="ar" disabled>العربية</option>
+        <option value="tr" lang="tr" disabled>Türkçe</option>
+        <option value="syc" lang="syc" disabled>ܣܘܪܝܝܐ</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn--icon" id="fsBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </nav>
+
+  <p class="hint" aria-hidden="true">Space — new verse</p>
+</div>
+<noscript><p class="noscript">VERBUM needs JavaScript to choose a verse.</p></noscript>
+</body>
+</html>
