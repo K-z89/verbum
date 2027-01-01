@@ -826,28 +826,26 @@
       }
     });
 
+    // No service worker anymore: the old caching worker served stale
+    // pages. Delete every cache and unregister any worker; if a worker
+    // from before is still registered, swap in the self-destroying
+    // sw.js once so it clears itself and reloads open pages fresh.
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      var hadController = !!navigator.serviceWorker.controller;
-      var reloadedForUpdate = false;
-      navigator.serviceWorker.addEventListener('controllerchange', function () {
-        if (hadController && !reloadedForUpdate) {
-          reloadedForUpdate = true;
-          location.reload();
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          keys.forEach(function (key) { caches.delete(key); });
+        }).catch(function () {});
+      }
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        var destroyed = false;
+        try { destroyed = localStorage.getItem('verbum-sw-destroyed') === '1'; } catch (e) {}
+        if (regs.length && !destroyed) {
+          try { localStorage.setItem('verbum-sw-destroyed', '1'); } catch (e) {}
+          return navigator.serviceWorker.register('sw.js?v=10', { updateViaCache: 'none' });
         }
-      });
-      navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' })
-        .then(function (reg) {
-          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          reg.addEventListener('updatefound', function () {
-            var worker = reg.installing;
-            if (worker) worker.addEventListener('statechange', function () {
-              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
-                worker.postMessage({ type: 'SKIP_WAITING' });
-              }
-            });
-          });
-          return reg.update();
-        }).catch(function () { /* offline is a bonus */ });
+        regs.forEach(function (reg) { reg.unregister().catch(function () {}); });
+        return null;
+      }).catch(function () { /* cleanup is best effort */ });
     }
   }
   function toggleFullscreen() {
