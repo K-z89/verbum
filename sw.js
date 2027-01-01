@@ -3,19 +3,19 @@
    App shell + fonts: precached. Local bible/ + artworks/: cache-first.
    Live APIs: network-first (fresh books/images), images cache-first,
    so seen material keeps working offline. */
-var VERSION = 'verbum-v7';
+var VERSION = 'verbum-v8';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
 var SHELL = [
   './',
   'index.html',
-  'styles.css?v=7',
-  'api.js?v=7',
-  'app.js?v=7',
+  'styles.css?v=8',
+  'api.js?v=8',
+  'app.js?v=8',
   'manifest.webmanifest',
   'icon.svg',
-  'fonts/fonts.css?v=7',
+  'fonts/fonts.css?v=8',
   'fonts/cormorant-garamond-400-italic-latin-ext.woff2',
   'fonts/cormorant-garamond-400-italic-latin.woff2',
   'fonts/cormorant-garamond-400-latin-ext.woff2',
@@ -42,7 +42,7 @@ self.addEventListener('install', function (event) {
       .then(function (cache) {
         // add individually so one missing file cannot sink the whole shell
         return Promise.all(SHELL.map(function (url) {
-          return cache.add(url).catch(function () { /* optional asset */ });
+          return cache.add(new Request(url, { cache: 'reload' })).catch(function () { /* optional asset */ });
         }));
       })
       .then(function () { return self.skipWaiting(); })
@@ -56,6 +56,14 @@ self.addEventListener('activate', function (event) {
         return (key.indexOf(VERSION) === 0) ? null : caches.delete(key);
       }));
     }).then(function () { return self.clients.claim(); })
+     .then(function () {
+       // Force open pages onto the new version immediately.
+       return self.clients.matchAll({ type: 'window' }).then(function (clients) {
+         clients.forEach(function (client) {
+           if (client.url && client.navigate) client.navigate(client.url).catch(function () {});
+         });
+       });
+     })
   );
 });
 
@@ -99,7 +107,7 @@ self.addEventListener('fetch', function (event) {
 
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(function () {
+      fetch(request, { cache: 'no-store' }).catch(function () {
         return caches.match('index.html', { ignoreSearch: true });
       })
     );
@@ -110,7 +118,7 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(cacheFirst(request, RUNTIME_CACHE));
   } else if (/\.(?:css|js|html)$/i.test(path)) {
     event.respondWith(
-      fetch(request).then(function (response) {
+      fetch(request, { cache: 'no-store' }).then(function (response) {
         if (response && response.ok) {
           var copy = response.clone();
           caches.open(SHELL_CACHE).then(function (c) { c.put(request, copy); });
@@ -123,4 +131,8 @@ self.addEventListener('fetch', function (event) {
   } else if (/\/(fonts)\//.test(path) || /\.(?:webmanifest|svg)$/i.test(path)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
   }
+});
+
+self.addEventListener('message', function (event) {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });

@@ -827,7 +827,27 @@
     });
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      navigator.serviceWorker.register('sw.js?v=7').catch(function () { /* offline is a bonus */ });
+      var hadController = !!navigator.serviceWorker.controller;
+      var reloadedForUpdate = false;
+      navigator.serviceWorker.addEventListener('controllerchange', function () {
+        if (hadController && !reloadedForUpdate) {
+          reloadedForUpdate = true;
+          location.reload();
+        }
+      });
+      navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' })
+        .then(function (reg) {
+          if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          reg.addEventListener('updatefound', function () {
+            var worker = reg.installing;
+            if (worker) worker.addEventListener('statechange', function () {
+              if (worker.state === 'installed' && navigator.serviceWorker.controller) {
+                worker.postMessage({ type: 'SKIP_WAITING' });
+              }
+            });
+          });
+          return reg.update();
+        }).catch(function () { /* offline is a bonus */ });
     }
   }
   function toggleFullscreen() {
