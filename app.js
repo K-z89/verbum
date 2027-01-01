@@ -835,7 +835,7 @@
           location.reload();
         }
       });
-      navigator.serviceWorker.register('sw.js?v=8', { updateViaCache: 'none' })
+      navigator.serviceWorker.register('sw.js?v=9', { updateViaCache: 'none' })
         .then(function (reg) {
           if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
           reg.addEventListener('updatefound', function () {
