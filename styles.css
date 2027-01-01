@@ -47,14 +47,14 @@ body{
    Inset well below the ceiling and the notch/status bar, with a
    solid-enough translucent surface so every label stays readable
    over bright artwork on a phone. */
-.masthead{position:absolute;z-index:5;
-  top:calc(env(safe-area-inset-top,0px) + 16px);
+.masthead{position:absolute;z-index:50;min-height:56px;flex-wrap:wrap;
+  top:calc(env(safe-area-inset-top,0px) + 32px);
   left:calc(env(safe-area-inset-left,0px) + 16px);
   right:calc(env(safe-area-inset-right,0px) + 16px);
   display:flex;align-items:center;gap:16px;
   padding:12px 18px;border-radius:20px;
   background:linear-gradient(160deg,rgba(255,255,255,.14),transparent 45%),
-             rgba(9,12,19,.78);
+             rgba(7,9,15,.88);
   -webkit-backdrop-filter:blur(22px) saturate(1.35);
   backdrop-filter:blur(22px) saturate(1.35);
   border:1px solid rgba(255,255,255,.24);
@@ -63,7 +63,7 @@ body{
   letter-spacing:.34em;text-transform:uppercase;white-space:nowrap;
   text-shadow:0 1px 14px rgba(0,0,0,.55)}
 .masthead .weather-note{position:static;margin:0;margin-inline-start:auto;
-  text-align:end;font-size:.82rem;font-weight:500;letter-spacing:.12em;
+  text-align:end;font-size:15px;font-weight:500;letter-spacing:.12em;
   text-transform:uppercase;color:var(--ink);white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis;text-shadow:none}
 .masthead .lang-wrap{flex:none}
@@ -73,7 +73,7 @@ body{
 
 /* ---- layout / card placement (safe_region) ---- */
 .layout{position:absolute;inset:0;z-index:2;display:flex;
-  padding:calc(env(safe-area-inset-top,0px) + 112px) var(--pad)
+  padding:calc(env(safe-area-inset-top,0px) + 144px) var(--pad)
           calc(env(safe-area-inset-bottom,0px) + 150px);
   align-items:center;justify-content:center}
 .layout.place-left{justify-content:flex-start}
@@ -217,14 +217,14 @@ body{
 
 @media (max-width:640px){
   .hint{display:none}
-  .masthead{top:calc(env(safe-area-inset-top,0px) + 12px);
+  .masthead{top:calc(env(safe-area-inset-top,0px) + 28px);
     left:calc(env(safe-area-inset-left,0px) + 10px);
     right:calc(env(safe-area-inset-right,0px) + 10px);
     gap:10px;padding:10px 12px;border-radius:18px}
   .wordmark{font-size:1.02rem;letter-spacing:.24em}
-  .masthead .weather-note{font-size:.72rem;letter-spacing:.06em;max-width:30vw}
+  .masthead .weather-note{font-size:15px;letter-spacing:.06em;max-width:30vw}
   .masthead .lang-wrap select{font-size:1rem;min-height:46px;padding:10px 30px 10px 13px}
-  .layout{padding-top:calc(env(safe-area-inset-top,0px) + 104px);
+  .layout{padding-top:calc(env(safe-area-inset-top,0px) + 140px);
     padding-bottom:calc(env(safe-area-inset-bottom,0px) + 156px);
     padding-inline:12px}
   .card{border-radius:22px;width:min(440px,100%);padding:20px 16px}
@@ -280,7 +280,7 @@ body[data-weather="clear"][data-period="day"]{--scrim-opacity:.30}
 .era-bar input[type="range"]{width:min(240px,38vw);accent-color:var(--focus);cursor:pointer}
 
 /* ---- library panel ---- */
-.library{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 96px);
+.library{position:absolute;z-index:60;top:calc(env(safe-area-inset-top,0px) + 132px);
   right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);
   width:min(460px,calc(100vw - 32px));border-radius:22px;padding:20px;
   display:flex;flex-direction:column;gap:12px;overflow:hidden}
@@ -311,3 +311,6 @@ body[data-weather="clear"][data-period="day"]{--scrim-opacity:.30}
   .era-bar{bottom:calc(env(safe-area-inset-bottom,0px) + 90px);gap:8px;padding:8px 14px}
   .attribution{bottom:calc(env(safe-area-inset-bottom,0px) + 148px)}
 }
+
+/* masthead must stay dark/readable: beat the later .translucent rule */
+.masthead.translucent{background:linear-gradient(160deg,rgba(255,255,255,.12),transparent 45%),rgba(7,9,15,.88)}

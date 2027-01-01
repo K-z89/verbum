@@ -3,19 +3,19 @@
    App shell + fonts: precached. Local bible/ + artworks/: cache-first.
    Live APIs: network-first (fresh books/images), images cache-first,
    so seen material keeps working offline. */
-var VERSION = 'verbum-v3';
+var VERSION = 'verbum-v4';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
 var SHELL = [
   './',
   'index.html',
-  'styles.css',
-  'api.js',
-  'app.js',
+  'styles.css?v=4',
+  'api.js?v=4',
+  'app.js?v=4',
   'manifest.webmanifest',
   'icon.svg',
-  'fonts/fonts.css',
+  'fonts/fonts.css?v=4',
   'fonts/cormorant-garamond-400-italic-latin-ext.woff2',
   'fonts/cormorant-garamond-400-italic-latin.woff2',
   'fonts/cormorant-garamond-400-latin-ext.woff2',
@@ -108,7 +108,19 @@ self.addEventListener('fetch', function (event) {
   var path = url.pathname;
   if (/\/(bible|artworks)\//.test(path) || /\.(?:jpe?g|png|webp|avif|gif)$/i.test(path)) {
     event.respondWith(cacheFirst(request, RUNTIME_CACHE));
-  } else if (/\/(fonts)\//.test(path) || /\.(?:css|js|html|webmanifest|svg)$/i.test(path)) {
+  } else if (/\.(?:css|js|html)$/i.test(path)) {
+    event.respondWith(
+      fetch(request).then(function (response) {
+        if (response && response.ok) {
+          var copy = response.clone();
+          caches.open(SHELL_CACHE).then(function (c) { c.put(request, copy); });
+        }
+        return response;
+      }).catch(function () {
+        return caches.match(request, { ignoreSearch: true });
+      })
+    );
+  } else if (/\/(fonts)\//.test(path) || /\.(?:webmanifest|svg)$/i.test(path)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
   }
 });
