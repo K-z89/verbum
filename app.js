@@ -508,7 +508,7 @@
     document.title = 'VERBUM — ' + book.name + ' ' + (ref.chapter + 1) + ':' + (ref.verse + 1);
     // Deliberately no verse in the URL/storage to restore: every
     // refresh must open on a brand-new random verse and artwork.
-    els.prevBtn.disabled = state.historyPos <= 0;
+    if(els.prevBtn)els.prevBtn.disabled = state.historyPos <= 0;
   }
   function fadeSwap(fn) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
@@ -576,7 +576,7 @@
       state.lang = code; state.bible = bible;
       lsSet(LS.lang, code);
       els.select.value = code;
-      els.newLabel.textContent = LANGS[code].ui;
+      if(els.newLabel)els.newLabel.textContent = LANGS[code].ui;
       els.newBtn.setAttribute('lang', code);
       var ref = (keepRef && state.current)
         ? nearestRef(bible, state.current)
@@ -622,7 +622,7 @@
     if (match) utter.voice = match;
     utter.onend = utter.onerror = function () { stopSpeaking(); };
     state.speaking = true;
-    els.speakBtn.classList.add('is-speaking');
+    if(els.speakBtn)els.speakBtn.classList.add('is-speaking');
     speechSynthesis.cancel();
     speechSynthesis.speak(utter);
   }
@@ -726,7 +726,7 @@
         els.libCategory.appendChild(opt);
       });
     }
-    els.libraryBtn.addEventListener('click', function () { toggleLibrary(); });
+    if(els.libraryBtn)els.libraryBtn.addEventListener('click', function () { toggleLibrary(); });
     els.libraryClose.addEventListener('click', function () { toggleLibrary(false); });
     els.libSearch.addEventListener('click', function () { loadLibrary(1); });
     els.libQuery.addEventListener('keydown', function (e) {
@@ -794,13 +794,13 @@
     window.addEventListener('pageshow', function (e) {
       if (e.persisted && state.bible && state.bible.total) newVerseAndArtwork();
     });
-    els.newBtn.addEventListener('click', newVerseAndArtwork);
-    els.prevBtn.addEventListener('click', function () { goHistory(-1); });
+    if(els.newBtn)els.newBtn.addEventListener('click', newVerseAndArtwork);
+    if(els.prevBtn)els.prevBtn.addEventListener('click', function () { goHistory(-1); });
     els.select.addEventListener('change', function () {
       switchLanguage(els.select.value, true); // preserve the reference
     });
-    els.fsBtn.addEventListener('click', toggleFullscreen);
-    els.speakBtn.addEventListener('click', speakVerse);
+    if(els.fsBtn)els.fsBtn.addEventListener('click', toggleFullscreen);
+    if(els.speakBtn)els.speakBtn.addEventListener('click', speakVerse);
     if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
     var eraTimer = null;
     els.eraRange.addEventListener('input', function () {
@@ -832,13 +832,13 @@
     // tap / click on the artwork (not the card or controls) → new verse
     $('stage').addEventListener('click', function (e) {
       if (e.target.closest &&
-          !e.target.closest('.card,.controls,.masthead,.library,.era-bar,.attribution')) {
+          !e.target.closest('.card,.masthead,.library,.era-bar,.attribution')) {
         newVerseAndArtwork();
       }
     });
 
     if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
-      navigator.serviceWorker.register('sw.js?v=5').catch(function () { /* offline is a bonus */ });
+      navigator.serviceWorker.register('sw.js?v=6').catch(function () { /* offline is a bonus */ });
     }
   }
   function toggleFullscreen() {
