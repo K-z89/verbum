@@ -17,3 +17,17 @@ This replaces the earlier zero-external-request design at the owner's explicit r
 Run: `python3 -m http.server 8000` then open http://localhost:8000
 Validate: `node scripts/validate.js`
 Reports: `reports/FINAL_AUDIT.md`, `reports/API_MODE.md`
+
+- **Original text first**: every verse shows the original language above the
+  selected translation — Hebrew (Westminster Leningrad Codex, `hbo_wlc`,
+  public domain) for the Old Testament, Greek (Tischendorf NT, `grc_tis`,
+  public domain) for the New Testament — fetched live from the helloao Bible
+  API and labelled with its source. If the fetch fails, the translation is
+  shown alone with a note; original text is never fabricated. Read-aloud
+  still reads the translation.
+- **Fresh on every refresh**: no verse is restored from the URL or storage;
+  each load (and back/forward-cache restore) draws a new random verse and
+  artwork. Only the language preference is remembered.
+- **Top bar + card**: language and time/weather theme live in a readable
+  top bar inset below the notch/status bar (safe-area aware); the verse
+  card is narrow and highly transparent so the artwork shows through it.

@@ -3,7 +3,7 @@
    App shell + fonts: precached. Local bible/ + artworks/: cache-first.
    Live APIs: network-first (fresh books/images), images cache-first,
    so seen material keeps working offline. */
-var VERSION = 'verbum-v2';
+var VERSION = 'verbum-v3';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 

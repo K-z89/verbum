@@ -22,19 +22,41 @@
   <div class="scrim" aria-hidden="true"></div>
   <div class="vignette" aria-hidden="true"></div>
 
-  <header class="masthead">
+  <header class="masthead translucent">
     <p class="wordmark">Verbum</p>
-    <p class="masthead-note" aria-hidden="true">scripture &middot; art</p>
+    <p class="weather-note" id="weatherNote" aria-hidden="true"></p>
+    <label class="lang-wrap">
+      <span class="sr-only">Language</span>
+      <select id="langSelect" aria-label="Language">
+        <option value="fa" lang="fa" disabled>فارسی</option>
+        <option value="en" lang="en" disabled>English</option>
+        <option value="hy" lang="hy" disabled>Հայերեն</option>
+        <option value="ar" lang="ar" disabled>العربية</option>
+        <option value="tr" lang="tr" disabled>Türkçe</option>
+        <option value="syc" lang="syc" disabled>ܣܘܪܝܝܐ</option>
+      </select>
+    </label>
   </header>
 
   <main class="layout" id="layout">
     <article class="card translucent" id="card" aria-describedby="reference">
       <p class="card-rule" aria-hidden="true"><span></span></p>
       <div aria-live="polite" aria-atomic="true">
-        <blockquote class="verse" id="verse" lang="en" dir="ltr">
-          <p id="verseText">Loading&hellip;</p>
-        </blockquote>
-        <p class="reference" id="reference"></p>
+        <section class="verse-block verse-block--original" id="originalBlock">
+          <p class="verse-label" id="originalLabel">Original</p>
+          <blockquote class="verse verse--original" id="originalVerse" lang="grc" dir="ltr">
+            <p id="originalText">&hellip;</p>
+          </blockquote>
+          <p class="original-note" id="originalNote" hidden></p>
+        </section>
+        <p class="verse-divider" aria-hidden="true"><span></span></p>
+        <section class="verse-block verse-block--translation">
+          <p class="verse-label" id="translationLabel"></p>
+          <blockquote class="verse" id="verse" lang="en" dir="ltr">
+            <p id="verseText">Loading&hellip;</p>
+          </blockquote>
+          <p class="reference" id="reference"></p>
+        </section>
       </div>
       <p class="status" id="status" role="status"></p>
     </article>
@@ -88,17 +110,6 @@
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 3v4h-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span id="newLabel">New verse</span>
     </button>
-    <label class="lang-wrap">
-      <span class="sr-only">Language</span>
-      <select id="langSelect" aria-label="Language">
-        <option value="fa" lang="fa" disabled>فارسی</option>
-        <option value="en" lang="en" disabled>English</option>
-        <option value="hy" lang="hy" disabled>Հայերեն</option>
-        <option value="ar" lang="ar" disabled>العربية</option>
-        <option value="tr" lang="tr" disabled>Türkçe</option>
-        <option value="syc" lang="syc" disabled>ܣܘܪܝܝܐ</option>
-      </select>
-    </label>
     <button type="button" class="btn btn--icon" id="speakBtn" aria-label="Read verse aloud" title="Read aloud (S)">
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
     </button>
@@ -111,7 +122,6 @@
   </nav>
 
   <p class="hint" aria-hidden="true">Space — new verse · L — library · S — read aloud</p>
-  <p class="weather-note" id="weatherNote" aria-hidden="true"></p>
 </div>
 <noscript><p class="noscript">VERBUM needs JavaScript to choose a verse.</p></noscript>
 </body>

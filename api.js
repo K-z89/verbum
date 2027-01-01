@@ -346,7 +346,7 @@
           return typeof part === 'string' ? part : (part && part.text) || '';
         }).join(' ').replace(/\s+/g, ' ').trim();
         if (!text) throw new Error('empty verse');
-        return { text: text,
+        return { text: text, bookId: book.id, chapter: chapter, verse: v.number,
           reference: (book.name || book.id) + ' ' + chapter + ':' + v.number,
           translation: (c.translation && c.translation.name) || translationId,
           dir: (c.translation && c.translation.textDirection) || 'ltr' };
@@ -365,6 +365,55 @@
       return { text: String(v.text || '').trim(),
         reference: v.book_name + ' ' + v.chapter + ':' + v.verse,
         translation: (d.translation_name || translationId || ''), dir: 'ltr' };
+    });
+  }
+
+  /* ---------------- original-language text ----------------
+     Real source texts only, both public domain (verified against
+     helloao available_translations.json, 2027-01-01):
+       OT  hbo_wlc  Westminster Leningrad Codex (Ancient Hebrew, PD)
+       NT  grc_tis  Tischendorf Greek NT (Ancient Greek, PD)
+     Never synthesised: on any failure this rejects and the UI shows
+     the translation alone with an honest note. */
+  var OT_BOOKS = ['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA',
+    '1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG',
+    'ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO','OBA','JON','MIC','NAM',
+    'HAB','ZEP','HAG','ZEC','MAL'];
+  var NT_BOOKS = ['MAT','MRK','LUK','JHN','ACT','ROM','1CO','2CO','GAL','EPH',
+    'PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB','JAS','1PE','2PE',
+    '1JN','2JN','3JN','JUD','REV'];
+  var originalChapterCache = {};
+  function fetchOriginalVerse(bookId, chapter, verse) {
+    var isOT = OT_BOOKS.indexOf(bookId) !== -1;
+    var isNT = NT_BOOKS.indexOf(bookId) !== -1;
+    if (!isOT && !isNT) return Promise.reject(new Error('unknown book ' + bookId));
+    var tid = isOT ? 'hbo_wlc' : 'grc_tis';
+    // Hebrew versification differs for a few chapter boundaries
+    // (verified against the API chapter verse counts):
+    if (bookId === 'MAL' && chapter === 4) { chapter = 3; verse += 18; }
+    else if (bookId === 'JOL' && chapter === 2 && verse >= 28) { chapter = 3; verse -= 27; }
+    else if (bookId === 'JOL' && chapter === 3) { chapter = 4; }
+    else if (bookId === 'JON' && chapter === 1 && verse === 17) { chapter = 2; verse = 1; }
+    else if (bookId === 'JON' && chapter === 2) { verse += 1; }
+    var url = 'https://bible.helloao.org/api/' + tid + '/' + bookId + '/' + chapter + '.json';
+    var chapterPromise = originalChapterCache[url] ||
+      (originalChapterCache[url] = fetchJSON(url).catch(function (e) {
+        delete originalChapterCache[url]; throw e;
+      }));
+    return chapterPromise.then(function (c) {
+      var verses = ((c.chapter && c.chapter.content) || [])
+        .filter(function (x) { return x && x.type === 'verse' && x.number === verse; });
+      if (!verses.length) throw new Error('verse not in original chapter');
+      var text = (verses[0].content || []).map(function (part) {
+        if (typeof part === 'string') return part;
+        if (part && typeof part.text === 'string') return part.text;
+        return ''; // footnote markers / line-break objects carry no text
+      }).join(' ').replace(/\s+/g, ' ').trim();
+      if (!text) throw new Error('empty original verse');
+      return { text: text, testament: isOT ? 'ot' : 'nt',
+        lang: isOT ? 'hbo' : 'grc', dir: isOT ? 'rtl' : 'ltr',
+        source: isOT ? 'Westminster Leningrad Codex' : 'Tischendorf Greek NT',
+        license: 'Public Domain', translationId: tid };
     });
   }
 
@@ -425,7 +474,8 @@
     ERAS: ERAS, eraById: eraById, fetchArtwork: fetchArtwork,
     CATEGORIES: CATEGORIES, fetchLibrary: fetchLibrary,
     fetchTranslations: fetchTranslations, fetchLiveVerse: fetchLiveVerse,
-    fetchBibleApiVerse: fetchBibleApiVerse, fetchWeatherTheme: fetchWeatherTheme,
+    fetchBibleApiVerse: fetchBibleApiVerse, fetchOriginalVerse: fetchOriginalVerse,
+    fetchWeatherTheme: fetchWeatherTheme,
     periodForHour: periodForHour
   };
 })();

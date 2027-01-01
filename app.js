@@ -43,6 +43,9 @@
     libStatus: $('libStatus'), libList: $('libList'), libPrev: $('libPrev'),
     libNext: $('libNext'), libPage: $('libPage'), eraRange: $('eraRange'),
     eraName: $('eraName'), weatherNote: $('weatherNote'),
+    originalBlock: $('originalBlock'), originalLabel: $('originalLabel'),
+    originalVerse: $('originalVerse'), originalText: $('originalText'),
+    originalNote: $('originalNote'), translationLabel: $('translationLabel'),
     artLayers: [$('artA'), $('artB')]
   };
 
@@ -56,7 +59,7 @@
     currentArt: null,
     history: [], historyPos: -1,
     layer: 0, busy: false, era: 'all', artSeq: 0, speaking: false,
-    liveVerse: null, libPage: 1, libHasNext: false
+    liveVerse: null, libPage: 1, libHasNext: false, originalSeq: 0
   };
 
   /* ---------- small helpers ---------- */
@@ -156,6 +159,7 @@
       books = rawBooks.map(function (b, i) {
         if (!b || typeof b !== 'object') return { name: String(i + 1), chapters: [] };
         return {
+          id: String(b.id || ''),
           name: String(b.name || b.title || b.book || b.id || (i + 1)),
           chapters: normaliseChapters(b.chapters || b.Chapters || b.chapter || [])
         };
@@ -404,6 +408,78 @@
     }).catch(function () { /* keep local artwork */ });
   }
 
+  /* ---------- original-language text (always shown first) ---------- */
+  var CANON = ['GEN','EXO','LEV','NUM','DEU','JOS','JDG','RUT','1SA','2SA',
+    '1KI','2KI','1CH','2CH','EZR','NEH','EST','JOB','PSA','PRO','ECC','SNG',
+    'ISA','JER','LAM','EZK','DAN','HOS','JOL','AMO','OBA','JON','MIC','NAM',
+    'HAB','ZEP','HAG','ZEC','MAL','MAT','MRK','LUK','JHN','ACT','ROM','1CO',
+    '2CO','GAL','EPH','PHP','COL','1TH','2TH','1TI','2TI','TIT','PHM','HEB',
+    'JAS','1PE','2PE','1JN','2JN','3JN','JUD','REV'];
+  var ORIGINAL_UI = {
+    fa:  { ot: 'متن اصلی · عبری', nt: 'متن اصلی · یونانی',
+           missing: 'متن اصلی الان در دسترس نیست؛ فقط ترجمه نشان داده می‌شود.' },
+    en:  { ot: 'Original · Hebrew', nt: 'Original · Greek',
+           missing: 'Original text unavailable right now — showing the translation only.' },
+    hy:  { ot: 'Բնագիր · եբրայերեն', nt: 'Բնագիր · հունարեն',
+           missing: 'Բնագիրը հիմա հասանելի չէ․ ցուցադրվում է միայն թարգմանությունը։' },
+    ar:  { ot: 'النص الأصلي · العبرية', nt: 'النص الأصلي · اليونانية',
+           missing: 'النص الأصلي غير متاح الآن؛ تُعرض الترجمة فقط.' },
+    tr:  { ot: 'Orijinal · İbranice', nt: 'Orijinal · Yunanca',
+           missing: 'Orijinal metin şu an kullanılamıyor; yalnızca çeviri gösteriliyor.' },
+    syc: { ot: 'Original · Hebrew', nt: 'Original · Greek',
+           missing: 'Original text unavailable right now — showing the translation only.' }
+  };
+  function originalUI() { return ORIGINAL_UI[state.lang] || ORIGINAL_UI.en; }
+  function bookIdFor(ref) {
+    var book = state.bible && state.bible.books[ref.book];
+    if (book && CANON.indexOf(book.id) !== -1) return book.id;
+    // NT-only datasets (27 books) start at Matthew.
+    var offset = (state.bible && state.bible.books.length === 27) ? 39 : 0;
+    return CANON[ref.book + offset] || null;
+  }
+  function showOriginalMissing() {
+    els.originalVerse.hidden = true;
+    els.originalNote.textContent = originalUI().missing;
+    els.originalNote.hidden = false;
+    els.card.classList.remove('has-original');
+  }
+  /* Fetch and show the original (Hebrew OT / Greek NT) above the
+     translation. Placeholder first so the order never flips; on any
+     failure the translation stands alone with an honest note. */
+  function loadOriginal(bookId, chapter, verse) {
+    var seq = ++state.originalSeq;
+    var ui = originalUI();
+    var isOT = CANON.indexOf(bookId) !== -1 && CANON.indexOf(bookId) < 39;
+    els.originalLabel.textContent = isOT ? ui.ot : ui.nt;
+    els.originalLabel.setAttribute('lang', state.lang || 'en');
+    els.originalLabel.setAttribute('dir',
+      (state.registry[state.lang] || {}).dir || (LANGS[state.lang] || {}).dir || 'ltr');
+    els.originalNote.hidden = true;
+    els.originalVerse.hidden = false;
+    els.originalVerse.setAttribute('lang', isOT ? 'hbo' : 'grc');
+    els.originalVerse.setAttribute('dir', isOT ? 'rtl' : 'ltr');
+    els.originalVerse.className = 'verse verse--original';
+    els.originalText.textContent = '…';
+    els.card.classList.add('has-original');
+    if (!bookId || !window.VerbumAPI || !VerbumAPI.fetchOriginalVerse) {
+      showOriginalMissing(); return;
+    }
+    VerbumAPI.fetchOriginalVerse(bookId, chapter, verse).then(function (o) {
+      if (seq !== state.originalSeq) return; // a newer verse won
+      els.originalVerse.setAttribute('lang', o.lang);
+      els.originalVerse.setAttribute('dir', o.dir);
+      els.originalVerse.className = 'verse verse--original' +
+        (o.text.length > 300 ? ' len-xlong' : o.text.length > 150 ? ' len-long' : '');
+      els.originalText.textContent = o.text;
+      els.originalLabel.textContent =
+        (o.testament === 'ot' ? ui.ot : ui.nt) + ' · ' + o.source;
+      els.originalNote.hidden = true;
+      els.originalVerse.hidden = false;
+    }).catch(function () {
+      if (seq === state.originalSeq) showOriginalMissing();
+    });
+  }
+
   /* ---------- verse rendering ---------- */
   function localNum(n) {
     try { return new Intl.NumberFormat(state.lang === 'syc' ? 'en' : state.lang).format(n); }
@@ -420,15 +496,18 @@
       (text.length > 340 ? ' len-xlong' : text.length > 170 ? ' len-long' : '');
     els.verseText.textContent = text;
     state.currentText = text;
+    els.translationLabel.textContent =
+      (state.registry[state.lang] || {}).native || LANGS[state.lang].native;
+    els.translationLabel.setAttribute('lang', state.lang);
+    els.translationLabel.setAttribute('dir', dir);
+    loadOriginal(bookIdFor(ref), ref.chapter + 1, ref.verse + 1);
     els.reference.setAttribute('lang', state.lang);
     els.reference.setAttribute('dir', dir);
     els.reference.textContent = book.name + ' ' +
       localNum(ref.chapter + 1) + ':' + localNum(ref.verse + 1);
     document.title = 'VERBUM — ' + book.name + ' ' + (ref.chapter + 1) + ':' + (ref.verse + 1);
-    try {
-      history.replaceState(null, '',
-        '#' + state.lang + '/' + ref.book + '/' + (ref.chapter + 1) + '/' + (ref.verse + 1));
-    } catch (e) { /* file:// */ }
+    // Deliberately no verse in the URL/storage to restore: every
+    // refresh must open on a brand-new random verse and artwork.
     els.prevBtn.disabled = state.historyPos <= 0;
   }
   function fadeSwap(fn) {
@@ -567,6 +646,11 @@
     els.verse.className = 'verse' +
       (v.text.length > 340 ? ' len-xlong' : v.text.length > 170 ? ' len-long' : '');
     els.verseText.textContent = v.text;
+    state.currentText = v.text;
+    els.translationLabel.textContent = v.translation || '';
+    els.translationLabel.setAttribute('dir', v.dir || 'ltr');
+    if (v.bookId && v.chapter && v.verse) loadOriginal(v.bookId, v.chapter, v.verse);
+    else { state.originalSeq++; showOriginalMissing(); }
     els.reference.setAttribute('dir', v.dir || 'ltr');
     els.reference.textContent = v.reference +
       (v.translation ? ' · ' + v.translation : '');
@@ -669,12 +753,12 @@
   }
 
   /* ---------- init ---------- */
-  function parseHash() {
-    var m = location.hash.match(/^#([a-z]{2,3})\/(\d+)\/(\d+)\/(\d+)$/);
-    if (!m || !LANGS[m[1]]) return null;
-    return { lang: m[1], ref: { book: +m[2], chapter: +m[3] - 1, verse: +m[4] - 1 } };
-  }
   function init() {
+    // Strip any legacy verse hash so a refresh can never restore it.
+    if (location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); }
+      catch (e) { /* file:// */ }
+    }
     // Artwork first, so something beautiful is on screen while text loads.
     var artPromise = fetchJSON('artworks/manifest.json')
       .then(function (data) {
@@ -691,22 +775,14 @@
         opt.disabled = !state.registry[opt.value];
         if (state.registry[opt.value]) opt.textContent = state.registry[opt.value].native;
       });
-      var fromHash = parseHash();
-      var saved = lsGet(LS.lang, null);
-      var initial = (fromHash && state.registry[fromHash.lang]) ? fromHash.lang
-        : (saved && state.registry[saved]) ? saved
+      var saved = lsGet(LS.lang, null); // language preference only, never the verse
+      var initial = (saved && state.registry[saved]) ? saved
         : (state.registry.fa ? 'fa' : codes[0]);
+      // switchLanguage(..., false) draws a fresh random verse (the
+      // recent-verse list keeps it different from the last 50 shown),
+      // and refreshArtwork() above already drew fresh artwork.
       return artPromise.then(function () {
-        return switchLanguage(initial, false).then(function () {
-          if (fromHash && fromHash.lang === initial && state.bible) {
-            var ref = nearestRef(state.bible, fromHash.ref);
-            if (ref) {
-              state.history = [{ ref: ref, artId: state.currentArt && state.currentArt.id }];
-              state.historyPos = 0;
-              render(ref);
-            }
-          }
-        });
+        return switchLanguage(initial, false);
       });
     }).catch(function (err) {
       els.verseText.textContent = 'The text is not here yet.';
@@ -714,6 +790,9 @@
       setStatus('Waiting for bible/registry.json — ' + err.message);
     });
 
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted && state.bible && state.bible.total) newVerseAndArtwork();
+    });
     els.newBtn.addEventListener('click', newVerseAndArtwork);
     els.prevBtn.addEventListener('click', function () { goHistory(-1); });
     els.select.addEventListener('change', function () {
