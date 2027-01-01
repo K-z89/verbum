@@ -101,7 +101,12 @@
     "EZK 25:5"
    ],
    "bytes": 5753193,
-   "notes": "Old Persian Version (ترجمه قدیم), public domain, full 66 books. Chosen over Biblica Open Persian Contemporary Bible 2022 (pes_opcb, CC BY-SA 4.0, also redistributable) because OPCB merges ~1,634 verse slots (435 chapters with non-sequential verse numbers), which breaks verse-for-verse alignment; pes_pbs has only 3 empty slots. Empty slots are source-faithful padding to preserve verse numbering (JOB 35:1 and 40:1 are empty in the source; EZK 25:5 is absent/merged in the source)."
+   "notes": "Old Persian Version (ترجمه قدیم), public domain, full 66 books. Chosen over Biblica Open Persian Contemporary Bible 2022 (pes_opcb, CC BY-SA 4.0, also redistributable) because OPCB merges ~1,634 verse slots (435 chapters with non-sequential verse numbers), which breaks verse-for-verse alignment; pes_pbs has only 3 empty slots. Empty slots are source-faithful padding to preserve verse numbering (JOB 35:1 and 40:1 are empty in the source; EZK 25:5 is absent/merged in the source).",
+   "files": [
+    "fa-1.json",
+    "fa-2.json",
+    "fa-3.json"
+   ]
   },
   {
    "language": "en",
@@ -352,7 +357,13 @@
    "nonempty_verses": 31104,
    "empty_verse_slots": [],
    "bytes": 7510202,
-   "notes": "Arabic Van Dyck Bible (arb_vdv), public domain, full 66 books, zero empty verses. Chosen over Biblica Open New Arabic Version / كتاب الحياة (ARBNAV, CC BY-SA 4.0, also redistributable) for its public-domain status and clean versification."
+   "notes": "Arabic Van Dyck Bible (arb_vdv), public domain, full 66 books, zero empty verses. Chosen over Biblica Open New Arabic Version / كتاب الحياة (ARBNAV, CC BY-SA 4.0, also redistributable) for its public-domain status and clean versification.",
+   "files": [
+    "ar-1.json",
+    "ar-2.json",
+    "ar-3.json",
+    "ar-4.json"
+   ]
   },
   {
    "language": "tr",

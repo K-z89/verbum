@@ -98,8 +98,12 @@
       if (!LANGS[code]) return; // only the six VERBUM languages
       var file = meta.file || meta.path || meta.src || (code + '.json');
       if (file.indexOf('/') === -1) file = 'bible/' + file;
+      var files = (Array.isArray(meta.files) && meta.files.length)
+        ? meta.files.map(function (f) { return f.indexOf('/') === -1 ? 'bible/' + f : f; })
+        : [file];
       out[code] = {
         file: file,
+        files: files,
         dir: meta.dir || meta.direction || (meta.rtl ? 'rtl' : LANGS[code].dir),
         native: meta.nativeName || meta.native || meta.name || LANGS[code].native
       };
@@ -423,7 +427,10 @@
   /* ---------- language loading / switching ---------- */
   function loadBible(code) {
     if (state.bibleCache[code]) return Promise.resolve(state.bibleCache[code]);
-    return fetchJSON(state.registry[code].file).then(function (data) {
+    var files = state.registry[code].files || [state.registry[code].file];
+    return Promise.all(files.map(fetchJSON)).then(function (parts) {
+      var data = parts.length === 1 ? parts[0]
+        : { books: parts.reduce(function (acc, p) { return acc.concat(p.books || []); }, []) };
       var bible = normaliseBible(data);
       if (!bible.total) throw new Error('No verses found in ' + state.registry[code].file);
       state.bibleCache[code] = bible;
