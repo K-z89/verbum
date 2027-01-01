@@ -28,3 +28,7 @@ Total project 39.1 MB (bible JSON ~21 MB, artworks ~19 MB, fonts ~0.6 MB). Per-l
 
 ## Not claimed
 Lighthouse/Playwright not run in this environment; visual browser pass still recommended. See KNOWN_LIMITATIONS.md.
+
+
+## API mode update (2027-01-01)
+Live museum/library APIs added at owner request; zero-external design retired, local fallback kept. See `reports/API_MODE.md`.

@@ -1,9 +1,9 @@
 'use strict';
 /* VERBUM service worker.
-   App shell + fonts: precached on install.
-   bible/ + artworks/: runtime cache-first (large, added as they are seen),
-   so a language or painting once viewed keeps working offline. */
-var VERSION = 'verbum-v1';
+   App shell + fonts: precached. Local bible/ + artworks/: cache-first.
+   Live APIs: network-first (fresh books/images), images cache-first,
+   so seen material keeps working offline. */
+var VERSION = 'verbum-v2';
 var SHELL_CACHE = VERSION + '-shell';
 var RUNTIME_CACHE = VERSION + '-runtime';
 
@@ -11,6 +11,7 @@ var SHELL = [
   './',
   'index.html',
   'styles.css',
+  'api.js',
   'app.js',
   'manifest.webmanifest',
   'icon.svg',
@@ -63,7 +64,7 @@ function cacheFirst(request, cacheName) {
     return cache.match(request, { ignoreSearch: true }).then(function (hit) {
       if (hit) return hit;
       return fetch(request).then(function (response) {
-        if (response && response.ok) cache.put(request, response.clone());
+        if (response && (response.ok || response.type === 'opaque')) cache.put(request, response.clone());
         return response;
       });
     });
@@ -74,7 +75,27 @@ self.addEventListener('fetch', function (event) {
   var request = event.request;
   if (request.method !== 'GET') return;
   var url = new URL(request.url);
-  if (url.origin !== self.location.origin) return; // never proxy externals
+  if (url.origin !== self.location.origin) {
+    // Live API JSON: network-first, fall back to last cached response.
+    // Cross-origin artwork images: cache-first (opaque responses kept).
+    if (request.destination === 'image' ||
+        /\.(?:jpe?g|png|webp|avif|gif)$/i.test(url.pathname)) {
+      event.respondWith(cacheFirst(request, RUNTIME_CACHE));
+    } else {
+      event.respondWith(
+        fetch(request).then(function (response) {
+          if (response && response.ok) {
+            var copy = response.clone();
+            caches.open(RUNTIME_CACHE).then(function (c) { c.put(request, copy); });
+          }
+          return response;
+        }).catch(function () {
+          return caches.match(request, { ignoreSearch: true });
+        })
+      );
+    }
+    return;
+  }
 
   if (request.mode === 'navigate') {
     event.respondWith(

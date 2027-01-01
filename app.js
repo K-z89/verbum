@@ -1,5 +1,6 @@
 'use strict';
-/* VERBUM app — static, no build step, zero external runtime requests.
+/* VERBUM app — static, no build step. Live museum/library APIs (api.js)
+ * with bundled local scripture + artworks as offline fallback.
  *
  * Expected local data (produced by the data pipelines, not this file):
  *   bible/registry.json   which languages exist. Accepted shapes:
@@ -36,6 +37,12 @@
     reference: $('reference'), status: $('status'), select: $('langSelect'),
     newBtn: $('newBtn'), newLabel: $('newLabel'), prevBtn: $('prevBtn'), fsBtn: $('fsBtn'),
     attribution: $('attribution'), artTitle: $('artTitle'), artArtist: $('artArtist'),
+    artSource: $('artSource'), speakBtn: $('speakBtn'), libraryBtn: $('libraryBtn'),
+    library: $('library'), libraryClose: $('libraryClose'), libSource: $('libSource'),
+    libCategory: $('libCategory'), libQuery: $('libQuery'), libSearch: $('libSearch'),
+    libStatus: $('libStatus'), libList: $('libList'), libPrev: $('libPrev'),
+    libNext: $('libNext'), libPage: $('libPage'), eraRange: $('eraRange'),
+    eraName: $('eraName'), weatherNote: $('weatherNote'),
     artLayers: [$('artA'), $('artB')]
   };
 
@@ -48,7 +55,8 @@
     current: null,         // {book, chapter, verse} 0-based book, 0-based chapter/verse idx
     currentArt: null,
     history: [], historyPos: -1,
-    layer: 0, busy: false
+    layer: 0, busy: false, era: 'all', artSeq: 0, speaking: false,
+    liveVerse: null, libPage: 1, libHasNext: false
   };
 
   /* ---------- small helpers ---------- */
@@ -270,7 +278,11 @@
         safeRegion: a.safe_region != null ? a.safe_region : a.safeRegion,
         brightness: (typeof brightness === 'number' && isFinite(brightness))
           ? Math.min(1, Math.max(0, brightness)) : null,
-        dominant: a.dominant_color || a.dominantColor || a.dominant || a.color || null
+        dominant: a.dominant_color || a.dominantColor || a.dominant || a.color || null,
+        license: String(a.license || ''), source: String(a.institution || ''),
+        sourceUrl: String(a.source_page || ''), yearNum: (function () {
+          var m = String(a.date || a.year || '').match(/\b(1[0-9]{3}|20[0-9]{2}|[0-9]{3})\b/);
+          return m ? parseInt(m[1], 10) : null; })()
       };
     }).filter(Boolean);
   }
@@ -338,10 +350,16 @@
       prev.classList.remove('is-visible');
       state.layer = 1 - state.layer;
     };
-    img.onerror = function () { /* keep previous artwork / gradient */ };
+    img.onerror = function () {
+      if (art.live) { var local = pickLocalArtwork(); if (local) showArtwork(local); }
+    };
     img.src = art.file;
     els.artTitle.textContent = art.title;
     els.artArtist.textContent = [art.artist, art.year].filter(Boolean).join(' · ');
+    if (els.artSource) {
+      els.artSource.textContent = [art.source, art.license].filter(Boolean).join(' · ');
+      els.artSource.title = art.sourceUrl || '';
+    }
     els.attribution.hidden = !(art.title || art.artist);
   }
   function pickArtwork() {
@@ -354,6 +372,36 @@
       .slice(0, RECENT_ART);
     lsSet(LS.art, recent);
     return art;
+  }
+
+  function pickLocalArtwork() {
+    if (!state.artworks.length) return null;
+    var era = window.VerbumAPI && VerbumAPI.eraById(state.era);
+    var pool = state.artworks;
+    if (era && era.id !== 'all') {
+      var inEra = pool.filter(function (a) {
+        return a.yearNum != null && a.yearNum >= era.from && a.yearNum <= era.to;
+      });
+      if (inEra.length) pool = inEra;
+    }
+    var recent = lsGet(LS.art, []);
+    var fresh = pool.filter(function (a) { return recent.indexOf(a.id) === -1; });
+    if (fresh.length) pool = fresh;
+    var art = pool[randInt(pool.length)];
+    lsSet(LS.art, [art.id].concat(recent.filter(function (id) { return id !== art.id; }))
+      .slice(0, RECENT_ART));
+    return art;
+  }
+  /* Live API artwork first (rotating museum sources); local bundle is the
+     instant placeholder and the offline/error fallback. */
+  function refreshArtwork() {
+    var seq = ++state.artSeq;
+    var local = pickLocalArtwork();
+    if (local) showArtwork(local);
+    if (!window.VerbumAPI || !navigator.onLine) return;
+    VerbumAPI.fetchArtwork(state.era).then(function (art) {
+      if (seq === state.artSeq && art) showArtwork(art);
+    }).catch(function () { /* keep local artwork */ });
   }
 
   /* ---------- verse rendering ---------- */
@@ -371,6 +419,7 @@
     els.verse.className = 'verse' +
       (text.length > 340 ? ' len-xlong' : text.length > 170 ? ' len-long' : '');
     els.verseText.textContent = text;
+    state.currentText = text;
     els.reference.setAttribute('lang', state.lang);
     els.reference.setAttribute('dir', dir);
     els.reference.textContent = book.name + ' ' +
@@ -405,13 +454,15 @@
   }
   function newVerseAndArtwork() {
     if (state.busy || !state.bible || !state.bible.total) return;
-    var ref = pickVerse(), art = pickArtwork();
+    stopSpeaking();
+    state.liveVerse = null;
+    var ref = pickVerse(), art = state.currentArt;
     rememberVerse(ref);
     state.history = state.history.slice(0, state.historyPos + 1);
     state.history.push({ ref: ref, artId: art && art.id });
     state.historyPos = state.history.length - 1;
     fadeSwap(function () { render(ref); });
-    if (art) showArtwork(art);
+    refreshArtwork();
   }
   function goHistory(delta) {
     var pos = state.historyPos + delta;
@@ -439,6 +490,7 @@
   }
   function switchLanguage(code, keepRef) {
     if (!state.registry[code] || state.busy) return Promise.resolve();
+    stopSpeaking(); state.liveVerse = null;
     state.busy = true;
     setStatus('');
     return loadBible(code).then(function (bible) {
@@ -461,6 +513,161 @@
     }).then(function () { state.busy = false; });
   }
 
+
+  /* ---------- read aloud (Web Speech API) ---------- */
+  var SPEECH_LANG = { fa: 'fa-IR', en: 'en-US', ar: 'ar-SA', hy: 'hy-AM',
+                      tr: 'tr-TR', syc: 'syc' };
+  function stopSpeaking() {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    state.speaking = false;
+    if (els.speakBtn) els.speakBtn.classList.remove('is-speaking');
+  }
+  function speakVerse() {
+    if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+      setStatus('Read-aloud is not supported in this browser.');
+      return;
+    }
+    if (state.speaking) { stopSpeaking(); return; }
+    var text = (state.liveVerse && state.liveVerse.text) || state.currentText ||
+               els.verseText.textContent;
+    if (!text) return;
+    var lang = (state.liveVerse && state.liveVerse.speechLang) ||
+               SPEECH_LANG[state.lang] || 'en-US';
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = lang;
+    utter.rate = 0.92;
+    var voices = speechSynthesis.getVoices() || [];
+    var match = voices.filter(function (v) {
+      return v.lang && v.lang.toLowerCase().indexOf(lang.slice(0, 2).toLowerCase()) === 0;
+    })[0];
+    if (match) utter.voice = match;
+    utter.onend = utter.onerror = function () { stopSpeaking(); };
+    state.speaking = true;
+    els.speakBtn.classList.add('is-speaking');
+    speechSynthesis.cancel();
+    speechSynthesis.speak(utter);
+  }
+
+  /* ---------- era time-travel ---------- */
+  function setEra(index) {
+    if (!window.VerbumAPI) return;
+    var era = VerbumAPI.ERAS[Math.max(0, Math.min(VerbumAPI.ERAS.length - 1, index))];
+    state.era = era.id;
+    els.eraRange.value = String(VerbumAPI.ERAS.indexOf(era));
+    els.eraName.textContent = era.label;
+    refreshArtwork();
+  }
+
+  /* ---------- library panel ---------- */
+  function renderLiveVerse(v, speechLang) {
+    stopSpeaking();
+    state.liveVerse = { text: v.text, speechLang: speechLang || 'en-US' };
+    els.verse.setAttribute('lang', 'en');
+    els.verse.setAttribute('dir', v.dir || 'ltr');
+    els.verse.className = 'verse' +
+      (v.text.length > 340 ? ' len-xlong' : v.text.length > 170 ? ' len-long' : '');
+    els.verseText.textContent = v.text;
+    els.reference.setAttribute('dir', v.dir || 'ltr');
+    els.reference.textContent = v.reference +
+      (v.translation ? ' · ' + v.translation : '');
+    document.title = 'VERBUM — ' + v.reference;
+    els.library.hidden = true;
+  }
+  function loadLibrary(page) {
+    if (!window.VerbumAPI) return;
+    state.libPage = Math.max(1, page || 1);
+    els.libStatus.textContent = 'Loading…';
+    els.libList.innerHTML = '';
+    VerbumAPI.fetchLibrary(els.libSource.value, els.libCategory.value,
+                           els.libQuery.value.trim(), state.libPage)
+      .then(function (res) {
+        state.libHasNext = !!res.hasNext;
+        els.libPage.textContent = String(state.libPage);
+        els.libPrev.disabled = state.libPage <= 1;
+        els.libNext.disabled = !state.libHasNext;
+        els.libStatus.textContent = res.total
+          ? res.total.toLocaleString() + ' results · page ' + state.libPage
+          : 'No results.';
+        res.items.forEach(function (item) {
+          var li = document.createElement('li');
+          var a = document.createElement('a');
+          a.href = item.url || '#'; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.textContent = item.title || 'Untitled';
+          li.appendChild(a);
+          var meta = [item.author, item.year, item.source, item.note]
+            .filter(Boolean).join(' · ');
+          if (meta) {
+            var span = document.createElement('span');
+            span.className = 'library-meta'; span.textContent = meta;
+            li.appendChild(span);
+          }
+          if (item.translationId || item.bibleApiId) {
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'btn library-read';
+            btn.textContent = 'Read a verse';
+            btn.addEventListener('click', function () {
+              btn.disabled = true; btn.textContent = 'Loading…';
+              var promise = item.translationId
+                ? VerbumAPI.fetchLiveVerse(item.translationId)
+                : VerbumAPI.fetchBibleApiVerse(item.bibleApiId);
+              promise.then(function (v) { renderLiveVerse(v); })
+                .catch(function (err) {
+                  btn.disabled = false; btn.textContent = 'Read a verse';
+                  els.libStatus.textContent = 'Could not load verse: ' + err.message;
+                });
+            });
+            li.appendChild(btn);
+          }
+          els.libList.appendChild(li);
+        });
+      })
+      .catch(function (err) {
+        els.libStatus.textContent = 'Library source unavailable (' + err.message +
+          '). Try another source.';
+        els.libPrev.disabled = state.libPage <= 1;
+        els.libNext.disabled = true;
+      });
+  }
+  function toggleLibrary(open) {
+    var show = (typeof open === 'boolean') ? open : els.library.hidden;
+    els.library.hidden = !show;
+    if (show && !els.libList.children.length) loadLibrary(1);
+    if (show) els.libQuery.focus();
+  }
+  function initLibrary() {
+    if (window.VerbumAPI) {
+      VerbumAPI.CATEGORIES.forEach(function (c) {
+        var opt = document.createElement('option');
+        opt.value = c.id; opt.textContent = c.label;
+        els.libCategory.appendChild(opt);
+      });
+    }
+    els.libraryBtn.addEventListener('click', function () { toggleLibrary(); });
+    els.libraryClose.addEventListener('click', function () { toggleLibrary(false); });
+    els.libSearch.addEventListener('click', function () { loadLibrary(1); });
+    els.libQuery.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') loadLibrary(1);
+    });
+    els.libSource.addEventListener('change', function () { loadLibrary(1); });
+    els.libCategory.addEventListener('change', function () { loadLibrary(1); });
+    els.libPrev.addEventListener('click', function () { loadLibrary(state.libPage - 1); });
+    els.libNext.addEventListener('click', function () { loadLibrary(state.libPage + 1); });
+  }
+
+  /* ---------- time + weather theme ---------- */
+  function applyTheme() {
+    if (!window.VerbumAPI) return;
+    document.body.dataset.period = VerbumAPI.periodForHour(new Date().getHours());
+    VerbumAPI.fetchWeatherTheme().then(function (t) {
+      document.body.dataset.period = t.period;
+      document.body.dataset.weather = t.weather;
+      if (els.weatherNote) {
+        els.weatherNote.textContent = [t.period, t.weather,
+          (t.temp != null ? t.temp + '°C' : ''), t.place].filter(Boolean).join(' · ');
+      }
+    }).catch(function () { /* local-time theme already applied */ });
+  }
+
   /* ---------- init ---------- */
   function parseHash() {
     var m = location.hash.match(/^#([a-z]{2,3})\/(\d+)\/(\d+)\/(\d+)$/);
@@ -472,8 +679,7 @@
     var artPromise = fetchJSON('artworks/manifest.json')
       .then(function (data) {
         state.artworks = normaliseArtworks(data);
-        var art = pickArtwork();
-        if (art) showArtwork(art);
+        refreshArtwork();
       })
       .catch(function () { adaptToArtwork(null); }); // gradient fallback
 
@@ -514,6 +720,18 @@
       switchLanguage(els.select.value, true); // preserve the reference
     });
     els.fsBtn.addEventListener('click', toggleFullscreen);
+    els.speakBtn.addEventListener('click', speakVerse);
+    if (window.speechSynthesis && speechSynthesis.getVoices) speechSynthesis.getVoices();
+    var eraTimer = null;
+    els.eraRange.addEventListener('input', function () {
+      var idx = parseInt(els.eraRange.value, 10);
+      if (window.VerbumAPI) els.eraName.textContent = VerbumAPI.ERAS[idx].label;
+      clearTimeout(eraTimer);
+      eraTimer = setTimeout(function () { setEra(idx); }, 350);
+    });
+    initLibrary();
+    applyTheme();
+    setInterval(applyTheme, 30 * 60 * 1000);
     document.addEventListener('keydown', function (e) {
       var tag = (e.target && e.target.tagName) || '';
       if (tag === 'SELECT' || tag === 'INPUT' || tag === 'TEXTAREA') return;
@@ -527,10 +745,14 @@
       } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
         e.preventDefault(); goHistory(-1);
       } else if (e.key === 'f' || e.key === 'F') toggleFullscreen();
+      else if (e.key === 'l' || e.key === 'L') toggleLibrary();
+      else if (e.key === 's' || e.key === 'S') speakVerse();
+      else if (e.key === 'Escape') toggleLibrary(false);
     });
     // tap / click on the artwork (not the card or controls) → new verse
     $('stage').addEventListener('click', function (e) {
-      if (e.target.closest && !e.target.closest('.card,.controls,.masthead')) {
+      if (e.target.closest &&
+          !e.target.closest('.card,.controls,.masthead,.library,.era-bar,.attribution')) {
         newVerseAndArtwork();
       }
     });

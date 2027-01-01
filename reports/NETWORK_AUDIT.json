@@ -1,13 +1,30 @@
 {
- "runtime_files_checked": [
-  "index.html",
-  "styles.css",
-  "app.js",
-  "sw.js",
-  "manifest.webmanifest",
-  "fonts/fonts.css"
- ],
- "external_urls_found": [],
- "zero_external_runtime": true,
- "note": "Source/license URLs live only in bible/registry.json, artworks/manifest.json and reports — never fetched at runtime. CSP default-src self."
+  "runtime_files_checked": [
+    "index.html",
+    "styles.css",
+    "app.js",
+    "sw.js",
+    "manifest.webmanifest",
+    "fonts/fonts.css"
+  ],
+  "external_urls_found": [],
+  "zero_external_runtime": true,
+  "note": "Source/license URLs live only in bible/registry.json, artworks/manifest.json and reports — never fetched at runtime. CSP default-src self.",
+  "api_mode_2027_01_01": {
+    "zero_external_runtime": false,
+    "note": "Owner requested live APIs; see reports/API_MODE.md",
+    "connect_hosts": [
+      "collectionapi.metmuseum.org",
+      "commons.wikimedia.org",
+      "api.openverse.org",
+      "api.artic.edu",
+      "openaccess-api.clevelandart.org",
+      "bible.helloao.org",
+      "bible-api.com",
+      "gutendex.com",
+      "archive.org",
+      "openlibrary.org",
+      "api.open-meteo.com"
+    ]
+  }
 }

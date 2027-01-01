@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://images.metmuseum.org https://upload.wikimedia.org https://thumb.wikimedia.org https://www.artic.edu https://openaccess-cdn.clevelandart.org https://archive.org https://covers.openlibrary.org https://www.gutenberg.org https://api.openverse.org; font-src 'self'; connect-src 'self' https://collectionapi.metmuseum.org https://commons.wikimedia.org https://api.openverse.org https://api.artic.edu https://openaccess-api.clevelandart.org https://bible.helloao.org https://bible-api.com https://gutendex.com https://archive.org https://openlibrary.org https://api.open-meteo.com; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'">
 <meta name="description" content="VERBUM — a verse of Scripture over a work of art. Persian, English, Armenian, Arabic, Turkish and Syriac.">
 <meta name="theme-color" content="#0b0e14">
 <title>VERBUM</title>
@@ -11,6 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="styles.css">
+<script src="api.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -43,8 +44,41 @@
     <figcaption>
       <span class="attribution-title" id="artTitle"></span>
       <span class="attribution-artist" id="artArtist"></span>
+      <span class="attribution-source" id="artSource"></span>
     </figcaption>
   </figure>
+
+  <div class="era-bar translucent" id="eraBar">
+    <label class="era-label" for="eraRange">Era</label>
+    <input type="range" id="eraRange" min="0" max="7" step="1" value="0" aria-label="Artwork era">
+    <span class="era-name" id="eraName">All eras</span>
+  </div>
+
+  <aside class="library translucent" id="library" hidden aria-label="Christian books library">
+    <div class="library-head">
+      <h2>Library</h2>
+      <button type="button" class="btn btn--icon" id="libraryClose" aria-label="Close library">✕</button>
+    </div>
+    <div class="library-tools">
+      <select id="libSource" aria-label="Library source">
+        <option value="archive">Internet Archive</option>
+        <option value="gutendex">Project Gutenberg</option>
+        <option value="openlibrary">Open Library</option>
+        <option value="helloao">Bible translations (helloao)</option>
+        <option value="bibleapi">Bible translations (bible-api)</option>
+      </select>
+      <select id="libCategory" aria-label="Category"></select>
+      <input type="search" id="libQuery" placeholder="Search books…" aria-label="Search books">
+      <button type="button" class="btn btn--new" id="libSearch">Search</button>
+    </div>
+    <p class="library-status" id="libStatus" role="status"></p>
+    <ul class="library-list" id="libList"></ul>
+    <div class="library-pager">
+      <button type="button" class="btn" id="libPrev" disabled>← Prev</button>
+      <span id="libPage">1</span>
+      <button type="button" class="btn" id="libNext" disabled>Next →</button>
+    </div>
+  </aside>
 
   <nav class="controls translucent" aria-label="Verse controls">
     <button type="button" class="btn btn--icon" id="prevBtn" aria-label="Previous verse" title="Previous verse (←)" disabled>
@@ -65,12 +99,19 @@
         <option value="syc" lang="syc" disabled>ܣܘܪܝܝܐ</option>
       </select>
     </label>
+    <button type="button" class="btn btn--icon" id="speakBtn" aria-label="Read verse aloud" title="Read aloud (S)">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+    <button type="button" class="btn btn--icon" id="libraryBtn" aria-label="Open library" title="Library (L)">
+      <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M5 4h4v16H5zM11 4h4v16h-4zM17.5 5.2l3.8 1-4 15.5-3.8-1z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+    </button>
     <button type="button" class="btn btn--icon" id="fsBtn" aria-label="Toggle fullscreen" title="Fullscreen (F)">
       <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
   </nav>
 
-  <p class="hint" aria-hidden="true">Space — new verse</p>
+  <p class="hint" aria-hidden="true">Space — new verse · L — library · S — read aloud</p>
+  <p class="weather-note" id="weatherNote" aria-hidden="true"></p>
 </div>
 <noscript><p class="noscript">VERBUM needs JavaScript to choose a verse.</p></noscript>
 </body>
